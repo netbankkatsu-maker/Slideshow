@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Google 画像スライドショー</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div id="app">
+
+    <header>
+      <div class="logo">
+        <svg width="28" height="28" viewBox="0 0 24 24" fill="none">
+          <rect x="2" y="4" width="20" height="14" rx="3" fill="#6c63ff" opacity="0.3"/>
+          <rect x="2" y="4" width="20" height="14" rx="3" stroke="#a78bfa" stroke-width="1.5"/>
+          <circle cx="9" cy="11" r="3" fill="#a78bfa"/>
+          <path d="M14 8l4 3-4 3V8z" fill="#6c63ff"/>
+          <rect x="7" y="19" width="10" height="2" rx="1" fill="#a78bfa" opacity="0.5"/>
+        </svg>
+        <span>Image<span class="accent">Slideshow</span></span>
+      </div>
+      <button id="settingsBtn" class="icon-btn" title="API設定">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <circle cx="12" cy="12" r="3"/>
+          <path d="M12 2v2M12 20v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M2 12h2M20 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/>
+        </svg>
+        設定
+      </button>
+    </header>
+
+    <div class="search-section">
+      <div class="search-box">
+        <div class="search-input-wrap">
+          <svg class="search-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="11" cy="11" r="8"/>
+            <path d="m21 21-4.35-4.35"/>
+          </svg>
+          <input type="text" id="searchInput" placeholder="キーワードを入力して画像を検索..." autocomplete="off">
+        </div>
+        <button id="searchBtn">検索</button>
+      </div>
+    </div>
+
+    <main id="main">
+      <div id="emptyState" class="empty-state">
+        <div class="empty-icon">
+          <svg width="64" height="64" viewBox="0 0 24 24" fill="none">
+            <rect x="3" y="5" width="18" height="13" rx="2" stroke="#4a4a6a" stroke-width="1.5"/>
+            <circle cx="8.5" cy="10.5" r="1.5" fill="#4a4a6a"/>
+            <path d="M3 16l4-4 3 3 3-3 5 5" stroke="#4a4a6a" stroke-width="1.5" stroke-linecap="round"/>
+          </svg>
+        </div>
+        <p>キーワードを入力して画像を検索してください</p>
+        <p class="empty-hint">スペースキーで再生 / 矢印キーでナビゲーション</p>
+      </div>
+
+      <div id="slideshow" class="slideshow hidden">
+        <div class="slide-main">
+          <button class="nav-btn" id="prevBtn">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+              <path d="M15 18l-6-6 6-6"/>
+            </svg>
+          </button>
+
+          <div class="image-wrap" id="imageWrap">
+            <div class="loading-spinner hidden" id="spinner">
+              <div class="spinner"></div>
+            </div>
+            <img id="mainImg" src="" alt="" draggable="false">
+            <div class="img-overlay">
+              <div class="img-counter" id="imgCounter">1 / 10</div>
+              <div class="img-title" id="imgTitle"></div>
+            </div>
+            <div class="progress-bar-wrap">
+              <div class="progress-bar" id="progressBar"></div>
+            </div>
+          </div>
+
+          <button class="nav-btn" id="nextBtn">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+              <path d="M9 18l6-6-6-6"/>
+            </svg>
+          </button>
+        </div>
+
+        <div class="controls">
+          <div class="speed-control">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <circle cx="12" cy="12" r="10"/>
+              <polyline points="12 6 12 12 16 14"/>
+            </svg>
+            <span>速度</span>
+            <input type="range" id="speedSlider" min="1" max="10" value="3">
+            <span id="speedVal">3秒</span>
+          </div>
+
+          <div class="main-controls">
+            <button id="playBtn" class="play-btn">
+              <svg id="playIcon" width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
+                <polygon points="5 3 19 12 5 21 5 3"/>
+              </svg>
+              <span id="playLabel">再生</span>
+            </button>
+            <button id="fullscreenBtn" class="ctrl-btn" title="フルスクリーン (F)">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/>
+              </svg>
+            </button>
+          </div>
+
+          <div class="right-controls">
+            <button id="loadMoreBtn" class="load-more-btn hidden">続きを読み込む</button>
+          </div>
+        </div>
+
+        <div class="thumbnails" id="thumbnails"></div>
+      </div>
+    </main>
+  </div>
+
+  <div id="settingsModal" class="modal hidden">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h2>API設定</h2>
+        <button id="closeSettings" class="close-btn">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <line x1="18" y1="6" x2="6" y2="18"/>
+            <line x1="6" y1="6" x2="18" y2="18"/>
+          </svg>
+        </button>
+      </div>
+      <div class="modal-body">
+        <p class="help-text">
+          Google Custom Search APIを使用します。
+          <a href="https://developers.google.com/custom-search/v1/introduction" target="_blank" rel="noopener">APIキーの取得方法</a>
+        </p>
+        <div class="field">
+          <label for="apiKeyInput">Google API Key</label>
+          <div class="input-wrap">
+            <input type="password" id="apiKeyInput" placeholder="AIza..." autocomplete="off">
+            <button class="toggle-vis" data-target="apiKeyInput">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/>
+                <circle cx="12" cy="12" r="3"/>
+              </svg>
+            </button>
+          </div>
+        </div>
+        <div class="field">
+          <label for="cseIdInput">Custom Search Engine ID (CSE ID)</label>
+          <input type="text" id="cseIdInput" placeholder="xxxxxxxxxxxxxxxxx" autocomplete="off">
+          <p class="field-hint"><a href="https://programmablesearchengine.google.com/" target="_blank" rel="noopener">Programmable Search Engine</a>で取得できます</p>
+        </div>
+        <p class="hint">設定はブラウザのローカルストレージに保存されます</p>
+      </div>
+      <div class="modal-footer">
+        <button id="clearSettings" class="clear-btn">クリア</button>
+        <button id="saveSettings" class="save-btn">保存して閉じる</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast hidden"></div>
+
+  <script src="app.js"></script>
+</body>
+</html>
